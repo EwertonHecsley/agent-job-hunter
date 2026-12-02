@@ -42,6 +42,13 @@ export interface LlmConfig {
   api: 'chat' | 'responses';
 }
 
+/**
+ * Interface para o método chat do LLM (OpenAI-compatible).
+ */
+export interface LlmChatResult {
+  content: string;
+}
+
 export class LlmConfigError extends Error {
   constructor(message: string) {
     super(message);
