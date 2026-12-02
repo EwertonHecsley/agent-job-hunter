@@ -139,35 +139,35 @@ Tool Mastra chamada retorna vagas reais da JSearch. Todos os filtros mapeados. E
 
 ---
 
-## Sprint 3 — Agente Mastra de Busca
+## Sprint 3 — Agente Mastra de Busca ✅ COMPLETA
 
 **Objeto:** Definir o agente principal `JobHunterAgent` com tools integradas e workflow de busca orientado.
 
 ### Checklist
 
 #### Agente Core
-- [ ] Criar `job.agent.ts` em `src/mastra/agents/`
-- [ ] Definir system prompt do agente (persona: consultor de carreira especializado)
-- [ ] Registrar tool `fetchJobs` (da sprint 2)
-- [ ] Configurar model router para usar freellmapi/auto ou Claude conforme env
-- [ ] Definir max tokens e temperatura adequados para tool use
+- [x] Criar `job.agent.ts` em `src/mastra/agents/`
+- [x] Definir system prompt do agente (persona: consultor de carreira especializado)
+- [x] Registrar tool `fetchJobs` (da sprint 2)
+- [x] Configurar model router para usar freellmapi/auto ou 9router ou qualqer outra chave de api de IA conforme env
+- [x] Definir max tokens e temperatura adequados para tool use
 
 #### Workflow de Busca
-- [ ] Workflow `job_search_workflow.ts` em `src/mastra/workflows/`
-- [ ] Passo 1: Receber parâmetros do usuário (query, filtros)
-- [ ] Passo 2: Chamar tool `fetchJobs` com parâmetros
-- [ ] Passo 3: Salvar vagas retornadas no repositório
-- [ ] Passo 4: Retornar resultado formatado para o caller
+- [x] Workflow `job_search_workflow.ts` em `src/mastra/workflows/`
+- [x] Passo 1: Receber parâmetros do usuário (query, filtros)
+- [x] Passo 2: Chamar tool `fetchJobs` com parâmetros
+- [x] Passo 3: Salvar vagas retornadas no repositório
+- [x] Passo 4: Retornar resultado formatado para o caller
 
 #### Curriculo Service
-- [ ] Serviço `CurriculoService` em `src/application/services/`
-- [ ] Método `loadCurriculo(userId)` — busca CV do BD
-- [ ] Método `saveCurriculo(userId, data)` — persiste/atualiza
-- [ ] Validação com Zod antes de salvar (campo obrigatório: nome, habilidades, experiências)
-- [ ] Parser simples de PDF/texto (extrai texto do CV enviado pelo usuário)
+- [x] Serviço `CurriculoService` em `src/application/services/`
+- [x] Método `loadCurriculo(userId)` — busca CV do BD
+- [x] Método `saveCurriculo(userId, data)` — persiste/atualiza
+- [x] Validação com Zod antes de salvar (campo obrigatório: nome, habilidades, experiências)
+- [x] Parser simples de PDF/texto (extrai texto do CV enviado pelo usuário)
 
 ### Critério de Aceite da Sprint 3
-Agente consegue receber params de busca → chamar JSearch → salvar vagas. Currículo pode ser carregado e salvo.
+Agente consegue receber params de busca → chamar JSearch → salvar vagas. Currículo pode ser carregado e salvo. ✅ COMPLETO
 
 ---
 

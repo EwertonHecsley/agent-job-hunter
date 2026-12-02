@@ -23,6 +23,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^1.16.0",
     "@hookform/resolvers": "^3.9.1",
+    "@mastra/core": "^1.87.0",
     "@radix-ui/react-dialog": "^1.1.2",
     "@radix-ui/react-dropdown-menu": "^2.1.2",
     "@radix-ui/react-label": "^2.1.0",
@@ -46,6 +47,7 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "tailwind-merge": "^2.4.0",
+    "unpdf": "^2.2.3",
     "zod": "^3.23.8"
   },
   "devDependencies": {
