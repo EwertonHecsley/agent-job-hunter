@@ -50,37 +50,37 @@ O boilerplate inicia limpo, tests passam, Postgres roda via Docker. Nenhuma func
 
 ---
 
-## Sprint 1 — Domínio e Banco de Dados
+## Sprint 1 — Domínio e Banco de Dados ✅ COMPLETA
 
 **Objeto:** Definir entidades de negócio, schemas do banco, e repositórios (interfaces + contratos).
 
 ### Checkist
 
 #### Domain Layer
-- [ ] Entidade `Vaga` com campos: id, titulo, empresa, descricao, local, tipo_contrato, senioridade, url_apply, source, data_postagem, salary_range, keywords[], location
-- [ ] Entidade `Curriculo` com campos: id, nome_completo, email, telefone, resumo_profissional, experiencias[], educacao[], habilidades[], idiomas, formacao_academica
-- [ ] Entidade `Match` com campos: id, vaga_id, curriculo_id, score, justificativa, analisado_em
-- [ ] Value Object `Localizacao` (cidade, estado, pais, remoto)
-- [ ] Value Object `NivelSenioridade` (Junior, Pleno, Senior, Lead, Staff, Principal, Manager)
-- [ ] Interface `IVagaRepository` (findById, findByCriteria, save, findAll)
-- [ ] Interface `ICurriculoRepository` (findById, findByUserId, save, update)
-- [ ] Interface `IMatchRepository` (findByVagaId, save, findByCurriculoId)
+- [x] Entidade `Vaga` com campos: id, titulo, empresa, descricao, local, tipo_contrato, senioridade, url_apply, source, data_postagem, salary_range, keywords[], location
+- [x] Entidade `Curriculo` com campos: id, nome_completo, email, telefone, resumo_profissional, experiencias[], educacao[], habilidades[], idiomas, formacao_academica
+- [x] Entidade `Match` com campos: id, vaga_id, curriculo_id, score, justificativa, analisado_em
+- [x] Value Object `Localizacao` (cidade, estado, pais, remoto)
+- [x] Value Object `NivelSenioridade` (Junior, Pleno, Senior, Lead, Staff, Principal, Manager)
+- [x] Interface `IVagaRepository` (findById, findByCriteria, save, findAll)
+- [x] Interface `ICurriculoRepository` (findById, findByUserId, save, update)
+- [x] Interface `IMatchRepository` (findByVagaId, save, findByCurriculoId)
 
 #### Infrastructure Layer — DB
-- [ ] Schema Drizzle para PostgreSQL (tabelas: vagas, curriculum, matches)
-- [ ] Migration inicial via Drizzle Kit
-- [ ] Implementação concreta de `IVagaRepository`
-- [ ] Implementação concreta de `ICurriculoRepository`
-- [ ] Implementação concreta de `IMatchRepository`
-- [ ] Testes unitários dos repositórios (mock de client postgres)
+- [x] Schema Drizzle para PostgreSQL (tabelas: vagas, curriculum, matches)
+- [x] Migration inicial via Drizzle Kit
+- [x] Implementação concreta de `IVagaRepository`
+- [x] Implementação concreta de `ICurriculoRepository`
+- [x] Implementação concreta de `IMatchRepository`
+- [x] Testes unitários dos repositórios (mock de client postgres)
 
 #### Application Layer — Use Cases (contratos)
-- [ ] Interface `ISearchJobsUseCase`
-- [ ] Interface `IAnalyzeMatchUseCase`
-- [ ] Interface `ICurriculoService` (upload, update)
+- [x] Interface `ISearchJobsUseCase`
+- [x] Interface `IAnalyzeMatchUseCase`
+- [x] Interface `ICurriculoService` (upload, update)
 
 ### Critério de Aceite da Sprint 1
-Entidades, value objects e repositórios (interfaces + contratos) definidos. Migração do banco cria todas as tabelas. Tests passam.
+Entidades, value objects e repositórios (interfaces + contratos) definidos. Migração do banco cria todas as tabelas. Tests passam. ✅ COMPLETO
 
 ---
 

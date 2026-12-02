@@ -133,3 +133,5 @@ Usuário → [Formulário de Filtros]
 | 2026-12-01 | JSearch vs SerpApi | JSearch tem custo menor por job ($0.25/1k vs $2.50/1k), free tier comparable, response mais estruturado |
 | 2026-12-01 | PostgreSQL vs SQLite | Postgres rodando em Docker Compose é padrão do projeto, permite escalar se necessário; SQLite seria mais simples mas menos flexível |
 | 2026-12-01 | Buscar sob demanda vs agendado | Usuário quer interface interativa, botão único, sem background jobs |
+| 2026-12-01 | `drizzle-orm` fixado em `0.33.0` | `drizzle-kit@0.24.2` exige `compatibilityVersion=7` E o símbolo `isPgSequence`; `0.31.4` não tem `isPgSequence` e `0.30.x` não tem `compatibilityVersion=7`. `0.33.0` é o primeiro que satisfaz ambos — gerar/migrar voltou a funcionar |
+| 2026-12-01 | IDs `text` (não `uuid`/serial) | IDs gerados na aplicação (`randomUUID`) desacoplam domínio do banco e facilitam seed/mocks |

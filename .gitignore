@@ -37,8 +37,8 @@ pnpm-debug.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# Drizzle
-drizzle/
+# Drizzle — migrações SÃO versionadas (drizzle/*.sql + drizzle/meta/)
+# Apenas artefatos locais do studio ficam de fora.
 
 # Testing
 coverage/
