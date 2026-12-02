@@ -84,42 +84,58 @@ Entidades, value objects e repositórios (interfaces + contratos) definidos. Mig
 
 ---
 
-## Sprint 2 — Integração JSearch API
+## Sprint 2 — Integração JSearch API ✅ COMPLETA
 
 **Objeto:** Configurar acesso à API JSearch, tool Mastra para buscas, e cache de resultados.
+
+> **Contrato real (ajustado ao OpenAPI oficial):** `GET /jsearch/search-v2`, header
+> `x-api-key`, resposta `{ data: { jobs, cursor } }`, paginação por `cursor`.
+> Localização/empresa entram na string `query`; `channel` é filtro client-side.
+> O `specs.md` original assumia `POST /v1/search`, `data: Job[]` e params
+> `q/location/company_name/remote/experience_level/channel`, que **não existem**
+> na API real. Ver `ARCHITECTURE.md` → Decision Log.
 
 ### Checklist
 
 #### API Integration
-- [ ] Criar serviço `JSearchService` em `src/infrastructure/services/jsearch.service.ts`
-- [ ] Implementar método `search(query, options)` que chama endpoint `/v1/search`
-- [ ] Tipagem robusta com Zod para response da API
-- [ ] Tratamento de erros: rate limit (429), auth fail (401), not found (404)
-- [ ] Configuração de headers (X-API-Key) via环境变量
+- [x] Criar serviço `JSearchService` em `src/infrastructure/services/jsearch.service.ts`
+- [x] Implementar método `search(query, options)` (endpoint real `GET /jsearch/search-v2`)
+- [x] Tipagem robusta com Zod para response da API (`jsearch-schemas.ts`)
+- [x] Tratamento de erros: rate limit (429), auth fail (401/403), not found (404), 5xx, rede, timeout
+- [x] Configuração de header `x-api-key` via env (`JSEARCH_API_KEY`)
 
-#### Filtros Suportados
-- [ ] Campo `q` — palavra-chave / título da vaga
-- [ ] Campo `location` — cidade/estado
-- [ ] Campo `remote` — boolean (remoto vs presencial)
-- [ ] Campo `company_name` — nome da empresa
-- [ ] Campo `experience_level` — nível de senioridade
-- [ ] Campo `date_posted` — filtrar por dias (últimos 7, 30, etc.)
-- [ ] Campo `country` — país (default 'BR')
-- [ ] Campo `channel` — canal específico (linkedin, indeed, glassdoor, etc.)
+#### Filtros Suportados (mapeados para os params reais)
+- [x] `query` — palavra-chave / título (localização e empresa são compostas aqui)
+- [x] `location` — embutido na `query` (`... in <local>`) — a API não tem param dedicado
+- [x] `remote` → `work_from_home`
+- [x] `company_name` — embutido na `query` (`... at <empresa>`) — a API não tem param dedicado
+- [x] `experience_level` → `job_requirements` (under/more_than_3_years...)
+- [x] `date_posted` — all/today/3days/week/month (de janela em dias)
+- [x] `country` — ISO-2 (default 'BR')
+- [x] `channel` — filtro client-side por `job_publisher` (linkedin/indeed/glassdoor/ziprecruiter)
+- [x] extras reais: `employment_types`, `radius`, `exclude_job_publishers`, `num_pages`, `cursor`, `language`
 
 #### Tool Mastra — Job Search
-- [ ] Criar `jsearch.tool.ts` em `src/mastra/tools/`
-- [ ] Definir schema de entrada com Zod (query string + filtros opcionais)
-- [ ] Tool expõe função `fetchJobs(params): Promise<Vaga[]>`
-- [ ] Tool loga requisição/resposta (observabilidade básica)
+- [x] Criar `jsearch.tool.ts` em `src/mastra/tools/`
+- [x] Definir schema de entrada com Zod (query string + filtros opcionais)
+- [x] Tool expõe `execute` que retorna `Vaga[]` serializadas (+ `cursor`)
+- [x] Tool loga requisição/resposta (observabilidade básica)
 
 #### Cache/Armazenamento Temporário
-- [ ] Lista de vagas buscadas salva em memória (Map<string, Vaga[]>) durante sessão
-- [ ] Vagas persistidas em PostgreSQL via `VagaRepository` após retorno da API
-- [ ] TTL simples para cache de resultados (explorar se necessário)
+- [x] Cache em memória (`TtlCache<JSearchResult>`) durante a sessão
+- [x] Vagas persistidas em PostgreSQL via `VagaRepository` (injeção de dependência)
+- [x] TTL configurável para cache de resultados (default 5 min; `0` desativa)
 
 ### Critério de Aceite da Sprint 2
 Tool Mastra chamada retorna vagas reais da JSearch. Todos os filtros mapeados. Erros tratados com feedback claro.
+
+> **✅ Validado com dados reais (2026-12-02):** `npm run smoke:jsearch -- "desenvolvedor backend"`
+> retornou 10 vagas reais (Indeed, Glassdoor, Gupy, BairesDev…), com cursor de
+> paginação, senioridade inferida e publishers mapeados. Filtros verificados:
+> `channel` (client-side por publisher), `remote` → `work_from_home`, paginação
+> por cursor (page1/page2 sem overlap), `experienceLevel` → `job_requirements`.
+> Persistência confirmada no Postgres via `PgVagaRepository` (upsert idempotente
+> por `id`).
 
 ---
 
