@@ -20,6 +20,7 @@
     "format:check": "prettier --check \"**/*.{ts,tsx,md}\""
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0",
     "@hookform/resolvers": "^3.9.1",
     "@radix-ui/react-dialog": "^1.1.2",
     "@radix-ui/react-dropdown-menu": "^2.1.2",
@@ -36,7 +37,9 @@
     "clsx": "^2.1.1",
     "drizzle-orm": "^0.30.10",
     "lucide-react": "^0.454.0",
+    "mastra": "^1.40.2",
     "next": "^15.0.3",
+    "openai": "^7.67.0",
     "postgres": "^3.4.5",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
@@ -73,5 +76,8 @@
     "nextjs"
   ],
   "author": "",
-  "license": "MIT"
+  "license": "MIT",
+  "allowScripts": {
+    "esbuild": true
+  }
 }

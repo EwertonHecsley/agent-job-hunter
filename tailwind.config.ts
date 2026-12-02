@@ -1,5 +1,4 @@
 import type { Config } from "tailwindcss";
-import { defaultConfig } from "tailwindcss/defaultConfig.js";
 
 const config: Config = {
   darkMode: ["class"],

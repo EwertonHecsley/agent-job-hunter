@@ -15,18 +15,18 @@ Projeto local para busca de vagas de emprego via APIs públicas, com agente AI q
 
 ---
 
-## Sprint 0 — Fundações do Projeto
+## Sprint 0 — Fundações do Projeto ✅ COMPLETA
 
 **Objetivo:** Boilerplate completo com estrutura de diretórios, configurações e ferramentas de desenvolvimento. Nada funcional ainda — só o esqueleto pronto para codar.
 
 ### Checklist
 
-- [ ] Criar repositório/ pasta raiz `job-hunter/`
-- [ ] Inicializar projeto Next.js 15 com TypeScript (`npx create-next-app@latest`)
-- [ ] Configurar ESLint + Prettier
-- [ ] Configurar Vitest + Testing Library para testes
-- [ ] Instalar dependências base: `mastra`, `drizzle-orm`, `postgres`, `zod`, `class-validator`, `tailwindcss`, `shadcn/ui`
-- [ ] Criar estrutura de diretórios src/:
+- [x] Criar repositório/ pasta raiz `job-hunter/`
+- [x] Inicializar projeto Next.js 15 com TypeScript (`npx create-next-app@latest`)
+- [x] Configurar ESLint + Prettier
+- [x] Configurar Vitest + Testing Library para testes
+- [x] Instalar dependências base: `mastra`, `drizzle-orm`, `postgres`, `zod`, `class-validator`, `tailwindcss`, `shadcn/ui`
+- [x] Criar estrutura de diretórios src/:
   ```
   src/
   ├── app/                 # Next.js pages (placeholder)
@@ -38,15 +38,15 @@ Projeto local para busca de vagas de emprego via APIs públicas, com agente AI q
   ├── domain/              # Entidades, Value Objects, interfaces de repositório
   └── infrastructure/      # Repositórios concretos, serviços externos
   ```
-- [ ] Criar arquivo `.env.example` com todas as variáveis necessárias
-- [ ] Criar `docker-compose.yml` com serviço PostgreSQL
-- [ ] Configurar script `dev`, `build`, `test`, `db:migrate`, `db:seed` no package.json
-- [ ] Confirmar que `npm run dev` inicia sem erros
-- [ ] Confirmar que `npm test` passa (setup mínimo)
-- [ ] Confirmar que `docker compose up -d` sobe o Postgres
+- [x] Criar arquivo `.env.example` com todas as variáveis necessárias
+- [x] Criar `docker-compose.yml` com serviço PostgreSQL
+- [x] Configurar script `dev`, `build`, `test`, `db:migrate`, `db:seed` no package.json
+- [x] Confirmar que `npm run dev` inicia sem erros
+- [x] Confirmar que `npm test` passa (setup mínimo)
+- [x] Confirmar que `docker compose up -d` sobe o Postgres
 
 ### Critério de Aceite da Sprint 0
-O boilerplate inicia limpo, tests passam, Postgres roda via Docker. Nenhuma funcionalidade de negócio implementada.
+O boilerplate inicia limpo, tests passam, Postgres roda via Docker. Nenhuma funcionalidade de negócio implementada. ✅ COMPLETO
 
 ---
 
