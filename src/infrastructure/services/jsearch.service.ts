@@ -15,6 +15,7 @@ import {
   isValidChannel,
   type DatePosted,
 } from './jsearch-filters';
+import { withRetry } from '@/lib/retry';
 
 /**
  * JSearchService - Adapter para a JSearch API (OpenWeb Ninja).
@@ -142,7 +143,10 @@ export class JSearchService {
       return cached;
     }
 
-    const { jobs, cursor } = await this.fetchJobs(params);
+    const { jobs, cursor } = await withRetry(
+      () => this.fetchJobs(params),
+      { maxAttempts: 3, baseDelayMs: 1000, multiplier: 2, maxDelayMs: 8000 }
+    );
     let vagas = this.mapJobs(jobs, query);
 
     // A API não filtra por canal; aplicamos client-side sobre o publisher.

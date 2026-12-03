@@ -109,11 +109,21 @@ export function makeAnalyzeMatchTool(
         // 1. Prepara o prompt
         const prompt = await buildPrompt(inputData);
 
-        // 2. Chama o LLM
-        const llmResponse = await chat({
+        // 2. Chama o LLM com timeout de 30s (gracious fallback)
+        const { abortController, abortSignal } = setupAbortWithTimeout(30_000);
+        const llmPromise = chat({
           messages: [{ role: 'user', content: prompt }],
           options: { temperature: 0.1 }, // Baixa temperatura para consistência
         });
+        const llmResponse = await Promise.race([
+          llmPromise,
+          new Promise<{ content: string }>((_, reject) =>
+            abortSignal.addEventListener('abort', () =>
+              reject(new Error('TIMEOUT'))
+            )
+          ),
+        ]);
+        abortController.abort(); // cancela se ainda estiver pendente
 
         // 3. Parseia a resposta
         const result = parseLlmResponse(llmResponse.content, inputData);
@@ -126,8 +136,10 @@ export function makeAnalyzeMatchTool(
 
         return result;
       } catch (err) {
-        console.error('[analyze-match.tool] erro', err);
-        throw new Error((err as Error).message || 'Erro desconhecido');
+        const msg = err instanceof Error ? err.message : 'Erro desconhecido';
+        console.warn('[analyze-match.tool] erro no LLM, aplicando fallback:', msg);
+        // Fallback keyword-only quando LLM falha ou timeout
+        return buildKeywordOnlyFallback(inputData, msg);
       }
     },
   });
@@ -264,4 +276,41 @@ export function getAnalyzeMatchTool() {
     defaultTool = makeAnalyzeMatchTool();
   }
   return defaultTool;
+}
+
+// ── Helpers de timeout e fallback ────────────────────────────────────────────
+
+function setupAbortWithTimeout(ms: number): { abortController: AbortController; abortSignal: AbortSignal } {
+  const ac = new AbortController();
+  setTimeout(() => ac.abort(), ms);
+  return { abortController: ac, abortSignal: ac.signal };
+}
+
+/**
+ * Gera resultado de matching baseado apenas em keyword overlap quando o LLM
+ * falha (timeout, indisponibilidade, etc.). Evita deixar a vaga sem análise.
+ */
+function buildKeywordOnlyFallback(
+  inputData: AnalyzeMatchToolInput,
+  _error?: string
+): AnalyzeMatchToolOutput {
+  const vagaKeywords = inputData.vaga.toLowerCase().split(/\s+/);
+  const curriculoKeywords = inputData.curriculo.toLowerCase().split(/\s+/);
+
+  const common = vagaKeywords.filter((k) => curriculoKeywords.includes(k));
+  const rawScore = vagaKeywords.length > 0
+    ? Math.round((common.length / vagaKeywords.length) * 100)
+    : 40;
+
+  // Clamp entre 20 e 70 — fallback nunca é tão assertivo quanto LLM real.
+  const score = Math.max(20, Math.min(70, rawScore));
+
+  return {
+    ok: true,
+    score,
+    justificativa: `Análise por correspondência de palavras-chave (fallback): ${common.length} termo(s) em comum detectado(s) na descrição da vaga e no currículo. Para uma análise mais profunda, tente novamente mais tarde.`,
+    gaps: [],
+    skillsMatch: [...new Set(common)],
+    analisadoEm: new Date(),
+  };
 }

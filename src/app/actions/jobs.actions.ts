@@ -14,6 +14,7 @@ import {
   type VagaDetailDTO,
 } from './jobs.types';
 import { formDataToCurriculoProps, curriculoToFormData } from './curriculo-mapper';
+import { sanitizeHtml, isSafeText } from '@/lib/sanitize';
 
 // ============================================
 // SEARCH JOBS ACTION
@@ -21,6 +22,11 @@ import { formDataToCurriculoProps, curriculoToFormData } from './curriculo-mappe
 
 export async function searchJobs(input: SearchJobsInput): Promise<SearchJobsResult> {
   const validated = SearchJobsSchema.parse(input);
+
+  // Sanitize user inputs before persisting in history (XSS prevention).
+  const safeKeyword = validated.keyword && isSafeText(validated.keyword) ? validated.keyword : sanitizeHtml(validated.keyword ?? 'desenvolvedor');
+  const safeLocation = validated.location && isSafeText(validated.location) ? validated.location : sanitizeHtml(validated.location ?? '');
+  const safeCompany = validated.company && isSafeText(validated.company) ? validated.company : (validated.company ? sanitizeHtml(validated.company) : undefined);
 
   const userId = await getUserId();
   if (!userId) {
@@ -54,9 +60,9 @@ export async function searchJobs(input: SearchJobsInput): Promise<SearchJobsResu
       const historyRepo = new SearchHistoryRepository(db);
       await historyRepo.save({
         userId,
-        keyword: validated.keyword || 'desenvolvedor',
-        location: validated.location,
-        company: validated.company,
+        keyword: safeKeyword || 'desenvolvedor',
+        location: safeLocation,
+        company: safeCompany,
         remote: validated.remote,
         seniority: validated.seniority,
         datePosted: validated.datePosted,
