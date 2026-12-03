@@ -121,6 +121,34 @@ export const matches = pgTable(
   })
 );
 
+/**
+ * SearchHistory - Histórico de buscas realizadas pelo usuário (Sprint 5).
+ *
+ * Guarda os filtros usados e a contagem de resultados, para exibir as últimas
+ * buscas e permitir reexecutá-las.
+ */
+export const searchHistory = pgTable(
+  'search_history',
+  {
+    id: text('id').primaryKey(),
+    user_id: text('user_id').notNull(),
+    keyword: text('keyword').notNull(),
+    location: text('location'),
+    company: text('company'),
+    remote: integer('remote').notNull().default(0), // 0/1 (boolean portável)
+    seniority: text('seniority'),
+    date_posted: text('date_posted'),
+    result_count: integer('result_count').notNull().default(0),
+    searched_at: timestamp('searched_at', { withTimezone: true, mode: 'date' })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => ({
+    userIdIdx: index('search_history_user_id_idx').on(table.user_id),
+    searchedAtIdx: index('search_history_searched_at_idx').on(table.searched_at),
+  })
+);
+
 // Tipos inferidos do schema (usados pela camada de infraestrutura)
 export type VagaRow = typeof vagas.$inferSelect;
 export type VagaInsert = typeof vagas.$inferInsert;
@@ -128,3 +156,5 @@ export type CurriculoRow = typeof curriculum.$inferSelect;
 export type CurriculoInsert = typeof curriculum.$inferInsert;
 export type MatchRow = typeof matches.$inferSelect;
 export type MatchInsert = typeof matches.$inferInsert;
+export type SearchHistoryRow = typeof searchHistory.$inferSelect;
+export type SearchHistoryInsert = typeof searchHistory.$inferInsert;

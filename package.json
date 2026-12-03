@@ -18,7 +18,8 @@
     "db:seed": "tsx src/db/seeds/seed.ts",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,md}\"",
-    "smoke:jsearch": "tsx scripts/smoke-jsearch.ts"
+    "smoke:jsearch": "tsx scripts/smoke-jsearch.ts",
+    "smoke:sprint5": "tsx scripts/smoke-sprint5.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.16.0",

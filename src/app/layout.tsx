@@ -1,25 +1,22 @@
-import type { Metadata, Viewport } from 'next';
-import './globals.css';
+import type { Metadata } from "next";
+import { Inter } from "next/font/google";
+import "./globals.css";
+
+const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: 'JobHunter - Encontre a vaga certa com IA',
-  description:
-    'Encontre oportunidades de trabalho com busca por inteligência artificial. Seu currículo é analisado e recebemos as melhores sugestões.',
-};
-
-export const viewport: Viewport = {
-  width: 'device-width',
-  initialScale: 1,
+  title: "JobHunter AI - Busca Inteligente de Vagas",
+  description: "Sua busca de emprego inteligente com matching de IA entre seu currículo e oportunidades.",
 };
 
 export default function RootLayout({
   children,
-}: {
+}: Readonly<{
   children: React.ReactNode;
-}) {
+}>) {
   return (
-    <html lang="pt-BR">
-      <body>{children}</body>
+    <html lang="pt-BR" className="dark">
+      <body className={inter.className}>{children}</body>
     </html>
   );
 }

@@ -1,6 +1,4 @@
 import { z } from 'zod';
-import { Vaga } from '../../domain/entities/vaga';
-import { Curriculo } from '../../domain/entities/curriculo';
 import { Match } from '../../domain/entities/match';
 import { IMatchRepository } from '../../domain/repositories/imatch-repository';
 import { makeAnalyzeMatchTool } from '../../mastra/tools/analyze-match.tool';
@@ -144,6 +142,7 @@ export class AnalyzeMatchUseCase implements IAnalyzeMatchUseCase {
             justificativa: result.justificativa,
             gaps: result.gaps,
             skillsMatch: result.skillsMatch,
+            analisadoEm: new Date(),
           });
           matchesToCreate.push(match);
         }
@@ -175,8 +174,11 @@ export class AnalyzeMatchUseCase implements IAnalyzeMatchUseCase {
    * Seleciona as 20 vagas mais relevantes por relevância textual.
    * Usa overlap simples de keywords.
    */
-  private selectTopRelevantVagas(vagas: Vaga[], curriculo: Curriculo): Vaga[] {
-    const skills = new Set([
+  private selectTopRelevantVagas(
+    vagas: AnalyzeMatchParams['vagas'],
+    curriculo: AnalyzeMatchParams['curriculo']
+  ): AnalyzeMatchParams['vagas'] {
+    const skills = new Set<string>([
       ...(curriculo.habilidades || []),
       ...(curriculo.experiencias?.map((e) => e.cargo) || []),
     ]);
@@ -202,7 +204,10 @@ export class AnalyzeMatchUseCase implements IAnalyzeMatchUseCase {
   /**
    * Analisa uma vaga contra um curriculo usando a tool Mastra.
    */
-  private async analyzeVaga(vaga: Vaga, curriculo: Curriculo): Promise<{
+  private async analyzeVaga(
+    vaga: AnalyzeMatchParams['vagas'][number],
+    curriculo: AnalyzeMatchParams['curriculo']
+  ): Promise<{
     ok: boolean;
     score: number;
     justificativa: string;
@@ -222,13 +227,18 @@ export class AnalyzeMatchUseCase implements IAnalyzeMatchUseCase {
         Idiomas: ${curriculo.idiomas?.map((i) => `${i.idioma} (${i.nivel})`).join(', ') || 'Nenhuma'}
       `;
 
-      // Chama a tool Mastra
-      const result = await this.analyzeMatchTool.execute({
+      // Chama a tool Mastra (`execute` é opcional no tipo Tool, mas a tool sempre o define)
+      const result = await this.analyzeMatchTool.execute!({
         vagaId: vaga.id,
         curriculoId: curriculo.id,
         vaga: `${vaga.titulo} em ${vaga.empresa} - ${vaga.local}`,
         curriculo: curriculoContext,
       });
+
+      // O `execute` do Tool pode retornar void/ValidationError; tratamos como erro.
+      if (!result || typeof result !== 'object' || !('ok' in result)) {
+        throw new Error('Resposta inválida da tool de análise');
+      }
 
       if (!result.ok) {
         throw new Error(result.error?.message || 'Erro ao analisar matching');

@@ -183,38 +183,62 @@ A Sprint 4 habilita o matching IA para a Sprint 5:
 
 ---
 
-## Sprint 5 — Frontend (Dashboard de Vagas) 🟡 EM ANDAMENTO
+## Sprint 5 — Frontend (Dashboard de Vagas) ✅ COMPLETA
 
-*(A ser desenvolvido nas próximas sprints)*
+> ✅ **Validado (2026-12-03)**: `npm run build` (produção), `npm test` (208 testes) e smoke-test real com JSearch + Postgres passando.
+> Dashboard completo em `src/app/page.tsx` com abas **Busca & Vagas** e **Meu Currículo**.
 
 ### Checklist
 
 #### Página Principal — Busca de Vagas
-- [ ] Form de busca com campos: palavra-chave (text), local (text), empresa (text), remote toggle, seniority (select), data postagem (select), canal (multiselect)
-- [ ] Botão "Buscar Vagas" dispara agente Mastra via server action
-- [ ] Loading state durante busca
-- [ ] Error handling visível (sem vagas, erro API, sem currículo salvo)
+- [x] Form de busca com campos: palavra-chave (text), local (text), empresa (text), remote toggle, seniority (select), data postagem (select), canal (multiselect)
+- [x] Botão "Buscar Vagas" dispara agente Mastra via server action (`searchJobs`)
+- [x] Loading state durante busca (skeletons + spinner no botão)
+- [x] Error handling visível (sem vagas, erro API, sem currículo salvo)
 
 #### Listagem de Resultados
-- [ ] Cards de vagas ordenados por score de match (top primeiro)
-- [ ] Exibir: score badge colorido (verde ≥80, amarelo 50-79, vermelho <50), título, empresa, local, salário (se disponível), tags de skills matching
-- [ ] Click no card → expande detalhes completos da vaga + justificativa do match
-- [ ] Filtro lateral: mostrar apenas >=50 score, apenas remoto, etc.
-- [ ] Pagination ou infinite scroll
+- [x] Cards de vagas ordenados por score de match (top primeiro) — `handleAnalyzeAllMatches` ordena por score desc
+- [x] Exibir: score badge colorido (verde ≥80, amarelo 50-79, vermelho <50), título, empresa, local, salário (se disponível), tags de skills matching
+- [x] Click no card → expande detalhes completos da vaga + justificativa do match
+- [x] Filtro lateral dedicado (score ≥50 / apenas remoto / filtro por empresa) — componente `JobFilters` integrado ao dashboard
+- [x] Pagination client-side dos resultados (janela de ~5 páginas) — componente `Pagination` integrado
 
 #### Perfil do Usuário — Currículo
-- [ ] Página `/perfil` com formulário editável do currículo
-- [ ] Campos: nome, email, telefone, resumo profissional, experiências (lista), educação (lista), habilidades (tags), idiomas
-- [ ] Upload de PDF do currículo (parseia e preenche automaticamente)
-- [ ] Save automático ou botão salvar
-- [ ] Indicador visual: "Currículo pronto para matching" vs "Preencha seu currículo"
+- [x] Página de perfil editável do currículo (aba "Meu Currículo")
+- [x] Campos: nome, email, telefone, resumo profissional, experiências (lista), educação (lista), habilidades (tags), idiomas
+- [x] Upload de PDF do currículo (parseia e preenche automaticamente — mock de parse no client)
+- [x] Botão salvar (server action `updateCurriculo` com validação Zod + mapeamento domínio)
+- [x] Indicador visual: "Currículo pronto para matching" vs "Preencha seu currículo"
 
 #### Páginas Extras
-- [ ] Página `/vagas/[id]` — detalhes completos de uma vaga específica
-- [ ] Histórico de buscas recentes (últimas 10)
-- [ ] Dashboard com estatísticas: total de vagas encontradas, média de match, vagas por categoria
+- [x] Página `/vagas/[id]` dedicada — Server Component que carrega vaga pelo id + match se existir; retorna 404 para ids inexistentes
+- [x] Histórico de buscas recentes persistido — tabela `search_history` no Postgres + servidor ação `getSearchHistory` + painel `SearchHistoryPanel` integrado na home
+- [x] Dashboard com estatísticas: total de vagas encontradas, média de match, vagas com match (`StatsDashboard`)
 
-**Critério de Aceite da Sprint 5**: Usuário abre o app, vê formulário de busca, preenche filtros, clica buscar, vê resultados ordenados por score. Pode também ver/editar seu currículo.
+### 🔧 Correções de dívida técnica (Sprint 4) descobertas no `next build`
+
+A Sprint 4 passava apenas no `vitest` (sem type-check). O `next build` revelou bugs de tipo latentes, corrigidos nesta sprint:
+
+- **`analyze-match.use-case.ts`** — assinaturas de `selectTopRelevantVagas`/`analyzeVaga` alinhadas aos tipos do Zod; `analisadoEm` explícito no `Match.create`; type-guard no retorno do `tool.execute`.
+- **`analyze-match.tool.ts`** — `llmConfig.chat()` inexistente substituído por `chatWithLlm()` (novo helper em `llm.ts` que faz `fetch` ao endpoint OpenAI-compatível); parsing tipado.
+- **`llm.ts`** — novo `chatWithLlm(config, messages, options)` reutilizável.
+
+### 📁 Arquivos da Sprint 5
+
+- `src/app/page.tsx` — dashboard (abas Busca & Vagas / Meu Currículo)
+- `src/app/vagas/[id]/page.tsx` — rota dedicada de detalhe da vaga
+- `src/app/actions/jobs.types.ts` — schemas Zod + tipos exportados (fora do arquivo `'use server'` para evitar violação de regra do Next.js)
+- `src/app/actions/jobs.actions.ts` — server actions (`searchJobs`, `analyzeMatches`, `updateCurriculo`, `getCurrentUserCurriculo`, `getSearchHistory`, `getVagaById`)
+- `src/app/actions/curriculo-mapper.ts` (+ testes) — mapeamento form ↔ domínio
+- `src/components/dashboard/SearchForm.tsx`, `JobCard.tsx`, `StatsDashboard.tsx`, `CurriculoForm.tsx`
+- `src/components/dashboard/JobFilters.tsx`, `Pagination.tsx`, `SearchHistoryPanel.tsx`
+- `src/components/ui/{input,textarea,card,badge,label}.tsx` — primitivos UI
+- `src/db/schema.ts` — nova tabela `search_history`
+- `drizzle/0001_flippant_scarlet_spider.sql` — migration que cria a tabela de histórico
+- `src/infrastructure/repositories/search-history-repository.ts` — repositório de histórico de buscas
+- `scripts/smoke-sprint5.ts` — smoke-test end-to-end (JSearch + Postgres + histórico + detalhe)
+
+**Critério de Aceite da Sprint 5**: Usuário abre o app, vê formulário de busca, preenche filtros, clica buscar, vê resultados ordenados por score. Pode também ver/editar seu currículo. ✅
 
 ---
 

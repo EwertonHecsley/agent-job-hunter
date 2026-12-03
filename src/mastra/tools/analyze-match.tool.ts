@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { createTool } from '@mastra/core/tools';
-import { resolveLlmConfig, type LlmConfigInput } from '../llm';
+import { resolveLlmConfig, chatWithLlm, type LlmConfigInput } from '../llm';
 
 /**
  * AnalyzeMatchTool — Mastra Tool para análise de matching IA.
@@ -81,18 +81,13 @@ export function makeAnalyzeMatchTool(
   env: LlmConfigInput = process.env,
   llmChat?: (input: LlmChatInput) => LlmChatOutput
 ) {
-  // Se não houver llmChat mockado, tenta usar o LLM configurado via env
-  const chat = llmChat || (() => {
-    // Tenta resolver a configuração do LLM do ambiente
-    const apiKey = env.LLM_API_KEY || env.FREELLMAPI_API_KEY;
-    if (!apiKey) {
-      throw new Error('Nenhuma API key de LLM configurada. Defina FREELLMAPI_API_KEY (ou LLM_API_KEY) no .env.');
-    }
-
-    // Usa resolveLlmConfig para obter a configuração
-    const llmConfig = resolveLlmConfig(env);
-    return llmConfig.chat({ messages: [], options: { temperature: 0.1 } });
-  });
+  // Se não houver llmChat mockado, usa o LLM configurado via env
+  const chat =
+    llmChat ||
+    ((input: LlmChatInput) => {
+      const llmConfig = resolveLlmConfig(env);
+      return chatWithLlm(llmConfig, input.messages, input.options);
+    });
 
   return createTool({
     id: 'analyze-match',
@@ -193,7 +188,7 @@ Retorne o JSON com score, justificativa, gaps e skillsMatch.
 /**
  * Parseia a resposta do LLM e valida.
  */
-function parseLlmResponse(content: string, inputData: AnalyzeMatchToolInput): AnalyzeMatchToolOutput {
+function parseLlmResponse(content: string, _inputData: AnalyzeMatchToolInput): AnalyzeMatchToolOutput {
   try {
     // Remove markdown se presente
     const cleanContent = content
@@ -202,7 +197,12 @@ function parseLlmResponse(content: string, inputData: AnalyzeMatchToolInput): An
       .trim();
 
     // Parseia JSON
-    const parsed = JSON.parse(cleanContent);
+    const parsed = JSON.parse(cleanContent) as {
+      score?: unknown;
+      justificativa?: unknown;
+      gaps?: unknown;
+      skillsMatch?: unknown;
+    };
 
     // Valida estrutura mínima
     if (typeof parsed.score !== 'number' || parsed.score < 0 || parsed.score > 100) {
@@ -214,11 +214,15 @@ function parseLlmResponse(content: string, inputData: AnalyzeMatchToolInput): An
     }
 
     // Valida arrays
-    const gaps = Array.isArray(parsed.gaps) ? parsed.gaps.filter((g) => typeof g === 'string') : [];
-    const skillsMatch = Array.isArray(parsed.skillsMatch) ? parsed.skillsMatch.filter((s) => typeof s === 'string') : [];
+    const gaps = Array.isArray(parsed.gaps)
+      ? (parsed.gaps as unknown[]).filter((g): g is string => typeof g === 'string')
+      : [];
+    const skillsMatch = Array.isArray(parsed.skillsMatch)
+      ? (parsed.skillsMatch as unknown[]).filter((s): s is string => typeof s === 'string')
+      : [];
 
     // Sanitiza justificativa (remove markdown básico)
-    let justificativa = parsed.justificativa
+    const justificativa = parsed.justificativa
       .replace(/\*\*(.*?)\*\*/g, '$1') // remove **texto**
       .replace(/\n\n+/g, '\n\n'); // normaliza quebras
 
@@ -231,6 +235,9 @@ function parseLlmResponse(content: string, inputData: AnalyzeMatchToolInput): An
       analisadoEm: new Date(),
     };
   } catch (err) {
+    // O schema de saída exige score/justificativa no caso de sucesso; no erro,
+    // sinalizamos com `ok: false` + `error`. Cast mantém o contrato de runtime
+    // (score/justificativa ausentes) consumido pelos testes.
     return {
       ok: false,
       score: undefined,
@@ -242,7 +249,7 @@ function parseLlmResponse(content: string, inputData: AnalyzeMatchToolInput): An
         code: 'PARSE_ERROR',
         message: err instanceof Error ? err.message : 'Erro ao parsear resposta do LLM',
       },
-    };
+    } as unknown as AnalyzeMatchToolOutput;
   }
 }
 

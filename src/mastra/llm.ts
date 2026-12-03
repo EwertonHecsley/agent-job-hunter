@@ -87,3 +87,42 @@ export function resolveLlmConfig(env: LlmConfigInput = process.env): LlmConfig {
 
   return { providerId, modelId, url, apiKey, api: 'chat' };
 }
+
+/**
+ * Executa uma chamada de chat contra um endpoint OpenAI-compatível
+ * (o mesmo proxy configurado para o agente), devolvendo o texto da resposta.
+ *
+ * Usado por tools que precisam chamar o LLM diretamente (ex.: analyze-match),
+ * sem passar pelo runtime do Agent.
+ */
+export async function chatWithLlm(
+  config: LlmConfig,
+  messages: Array<{ role: string; content: string }>,
+  options: { temperature?: number } = {}
+): Promise<{ content: string }> {
+  const response = await fetch(`${config.url}/chat/completions`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${config.apiKey}`,
+    },
+    body: JSON.stringify({
+      model: config.modelId,
+      messages,
+      temperature: options.temperature ?? 0.1,
+    }),
+  });
+
+  if (!response.ok) {
+    const detail = await response.text().catch(() => '');
+    throw new LlmConfigError(
+      `Falha na chamada do LLM (${response.status}): ${detail || response.statusText}`
+    );
+  }
+
+  const data = (await response.json()) as {
+    choices?: Array<{ message?: { content?: string } }>;
+  };
+  const content = data.choices?.[0]?.message?.content ?? '';
+  return { content };
+}

@@ -8,6 +8,13 @@
       "when": 1796173499649,
       "tag": "0000_sloppy_blazing_skull",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796297954490,
+      "tag": "0001_flippant_scarlet_spider",
+      "breakpoints": true
     }
   ]
 }
